@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Security Monitor · Dashboard{% endblock %}
+{% block content %}
+<div class="app-frame">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('main.index') }}" aria-label="Security Monitor home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 8v7.1c0 7-4.5 11.5-11 14.2C9.5 26.6 5 22.1 5 15.1V8l11-4.5Z" stroke="currentColor" stroke-width="1.8"/><path d="m11.3 16 3.1 3.1 6.6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-copy"><strong>Sentinel</strong><small>FILE SECURITY</small></span>
+    </a>
+
+    <div class="nav-label">Workspace</div>
+    <nav class="side-nav">
+      <a class="nav-link is-active" href="#overview">
+        <span class="nav-icon" aria-hidden="true">◫</span><span>Overview</span>
+      </a>
+      <a class="nav-link" href="#activity">
+        <span class="nav-icon" aria-hidden="true">≋</span><span>Security events</span>
+      </a>
+      <a class="nav-link" href="#inventory">
+        <span class="nav-icon" aria-hidden="true">▤</span><span>File inventory</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note-icon" aria-hidden="true">⌁</div>
+      <p>Filesystem visibility<br><span>Local monitoring workspace</span></p>
+      <div class="sidebar-version">PHASE 6 <span>•</span> LOCAL INSTANCE</div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="overview">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>Overview</strong></div>
+      <div class="topbar-actions">
+        <div class="connection-state" id="api-connection"><span class="connection-dot"></span><span id="api-connection-label">Checking API</span></div>
+        <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh dashboard" title="Refresh data">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 8A6.5 6.5 0 0 0 4.8 5.6L3.5 7M3.5 7V3.8M3.5 7h3.2M3.8 12a6.5 6.5 0 0 0 11.4 2.4l1.3-1.4m0 0v3.2m0-3.2h-3.2"/></svg>
+        </button>
+        <div class="avatar" aria-label="Local user">SM</div>
+      </div>
+    </header>
+
+    <div class="page-wrap">
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> FILESYSTEM SECURITY</div>
+          <h1>Security overview</h1>
+          <p class="page-subtitle">Monitor file activity, integrity changes, and security events.</p>
+        </div>
+        <div class="sync-label"><span class="sync-dot"></span><span id="last-updated">Loading live data…</span></div>
+      </section>
+
+      <div class="notice" id="api-notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="monitor-card panel" aria-labelledby="monitor-title">
+        <div class="monitor-main">
+          <div class="monitor-heading">
+            <div class="monitor-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h6l2 2h9v9.8a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7V6.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.8 10.5h16.5" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <div><div class="section-kicker">MONITORING CONTROL</div><h2 id="monitor-title">Directory monitor</h2></div>
+            <span class="status-pill status-unknown" id="monitor-status"><span class="status-indicator"></span>Checking status</span>
+          </div>
+          <div class="monitor-form">
+            <label class="visually-hidden" for="directory-input">Directory path to monitor</label>
+            <div class="path-input-wrap"><span class="path-prefix" aria-hidden="true">⌕</span><input id="directory-input" name="directory" type="text" autocomplete="off" spellcheck="false" placeholder="Enter an existing directory path" aria-describedby="directory-help"></div>
+            <button class="button button-primary" id="start-button" type="button"><span class="button-symbol" aria-hidden="true">▶</span>Start monitoring</button>
+            <button class="button button-secondary" id="stop-button" type="button" disabled><span class="button-symbol" aria-hidden="true">■</span>Stop</button>
+          </div>
+          <p class="field-help" id="directory-help">Choose a directory you own. System roots and whole mounted filesystems are blocked.</p>
+        </div>
+        <div class="monitor-side">
+          <div class="monitor-side-label">CURRENT DIRECTORY</div>
+          <div class="current-directory" id="current-directory">No directory is being monitored</div>
+          <div class="monitor-side-foot"><span class="live-pulse"></span><span id="monitor-substatus">Observer is stopped</span></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Security statistics">
+        <article class="stat-card panel">
+          <div class="stat-top"><span class="stat-label">Monitored files</span><span class="stat-icon icon-cyan" aria-hidden="true">▤</span></div>
+          <div class="stat-value" id="stat-files" aria-live="polite">—</div>
+          <div class="stat-foot"><span class="stat-marker marker-cyan"></span>Currently present in inventory</div>
+        </article>
+        <article class="stat-card panel">
+          <div class="stat-top"><span class="stat-label">Security events</span><span class="stat-icon icon-violet" aria-hidden="true">≋</span></div>
+          <div class="stat-value" id="stat-events" aria-live="polite">—</div>
+          <div class="stat-foot"><span class="stat-marker marker-violet"></span>Recorded event history</div>
+        </article>
+        <article class="stat-card panel stat-high-card">
+          <div class="stat-top"><span class="stat-label">High severity</span><span class="stat-icon icon-amber" aria-hidden="true">!</span></div>
+          <div class="stat-value" id="stat-high" aria-live="polite">—</div>
+          <div class="stat-foot"><span class="severity-dot severity-high"></span>Events requiring review</div>
+        </article>
+        <article class="stat-card panel stat-critical-card">
+          <div class="stat-top"><span class="stat-label">Critical severity</span><span class="stat-icon icon-red" aria-hidden="true">⌁</span></div>
+          <div class="stat-value" id="stat-critical" aria-live="polite">—</div>
+          <div class="stat-foot"><span class="severity-dot severity-critical"></span>Highest configured severity</div>
+        </article>
+      </section>
+
+      <section class="analytics-section" aria-labelledby="analytics-title">
+        <div class="analytics-section-heading">
+          <div><div class="section-kicker">RECORDED EVENT ANALYSIS</div><h2 id="analytics-title">Security analytics</h2></div>
+          <span class="analytics-window">All recorded events <span>·</span> 7-day activity trend</span>
+        </div>
+
+        <article class="summary-card panel" id="security-summary-card" data-state="loading">
+          <div class="summary-symbol" id="summary-symbol" aria-hidden="true">◌</div>
+          <div class="summary-copy"><div class="summary-overline" id="summary-overline">SECURITY SUMMARY</div><h3 id="summary-headline">Loading recorded activity…</h3><p id="summary-description">Analytics are being calculated from the event history.</p></div>
+          <div class="summary-metrics"><div><strong id="summary-suspicious-count">—</strong><span>Flagged events</span></div><div><strong id="summary-integrity-count">—</strong><span>Integrity changes</span></div></div>
+        </article>
+
+        <div class="chart-grid">
+          <article class="chart-card panel" aria-labelledby="severity-chart-title">
+            <div class="chart-heading"><div><h3 id="severity-chart-title">Severity distribution</h3><p>Recorded event count by severity</p></div><span class="chart-mark chart-mark-severity" aria-hidden="true">◒</span></div>
+            <div class="chart-content" id="severity-chart" aria-live="polite"><div class="chart-empty">Loading severity data…</div></div>
+          </article>
+          <article class="chart-card panel" aria-labelledby="type-chart-title">
+            <div class="chart-heading"><div><h3 id="type-chart-title">Event type distribution</h3><p>Recorded filesystem event types</p></div><span class="chart-mark chart-mark-type" aria-hidden="true">⌁</span></div>
+            <div class="chart-content" id="event-type-chart" aria-live="polite"><div class="chart-empty">Loading event type data…</div></div>
+          </article>
+          <article class="chart-card panel trend-card" aria-labelledby="trend-chart-title">
+            <div class="chart-heading"><div><h3 id="trend-chart-title">File activity trend</h3><p>Events recorded per UTC day</p></div><span class="chart-mark chart-mark-trend" aria-hidden="true">↗</span></div>
+            <div class="trend-wrap" id="trend-chart-wrap">
+              <svg id="activity-trend-chart" viewBox="0 0 560 190" role="img" aria-label="Security events over the last seven days"></svg>
+              <div class="chart-empty trend-empty" id="trend-empty" hidden>No activity recorded in this 7-day window.</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="insight-grid">
+          <article class="insight-card panel" aria-labelledby="suspicious-title">
+            <div class="insight-heading"><div><div class="section-kicker">RULE MATCHES</div><h3 id="suspicious-title">Suspicious activity</h3></div><span class="insight-count insight-count-alert" id="suspicious-total">—</span></div>
+            <p class="insight-caption">Recorded events flagged by configured rules. A flag is a review signal, not a finding of malicious intent.</p>
+            <div class="suspicious-list" id="suspicious-list" aria-live="polite"><div class="chart-empty">Loading flagged events…</div></div>
+          </article>
+          <article class="integrity-card panel" aria-labelledby="integrity-title">
+            <div class="integrity-icon" aria-hidden="true">⌘</div>
+            <div class="section-kicker">CONTENT HASH ANALYSIS</div>
+            <h3 id="integrity-title">Integrity changes</h3>
+            <p class="integrity-description">Files with a SHA-256 digest different from their stored baseline.</p>
+            <div class="integrity-numbers"><div><strong id="integrity-total">—</strong><span>All recorded</span></div><div><strong id="integrity-recent">—</strong><span>Last 24 hours</span></div></div>
+            <div class="integrity-empty" id="integrity-empty" hidden>No integrity changes are recorded.</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel data-panel" id="activity" aria-labelledby="activity-title">
+        <div class="panel-heading">
+          <div>
+            <div class="section-kicker">LIVE TELEMETRY</div>
+            <h2 id="activity-title">Recent security activity</h2>
+            <p class="panel-subtitle">Filesystem events reported by the monitor</p>
+          </div>
+          <div class="panel-heading-actions"><a class="export-button" id="export-events" href="{{ url_for('api.export_events_csv') }}"><span aria-hidden="true">⇩</span> Export CSV</a><span class="result-count" id="events-count">Loading events</span></div>
+        </div>
+        <div class="filter-row">
+          <label class="filter-control"><span>Event type</span>
+            <select id="event-type-filter">
+              <option value="">All event types</option><option value="created">Created</option><option value="modified">Modified</option><option value="deleted">Deleted</option><option value="renamed">Renamed</option>
+            </select>
+          </label>
+          <label class="filter-control"><span>Severity</span>
+            <select id="severity-filter">
+              <option value="">All severities</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option>
+            </select>
+          </label>
+          <label class="filter-control"><span>Review flag</span>
+            <select id="suspicious-filter"><option value="">All activity</option><option value="true">Flagged</option><option value="false">Not flagged</option></select>
+          </label>
+          <button class="text-button" id="clear-event-filters" type="button">Clear filters</button>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table event-table">
+            <thead><tr><th>Event</th><th>File path</th><th>Severity</th><th>Timestamp</th><th>Review</th></tr></thead>
+            <tbody id="events-body"><tr><td class="table-message" colspan="5">Loading security events…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-footer"><span class="footer-note" id="events-page-label">Waiting for event data</span><div class="pagination"><button class="page-button" id="events-prev" type="button" aria-label="Previous events page" disabled>‹</button><span id="events-page-number">—</span><button class="page-button" id="events-next" type="button" aria-label="Next events page" disabled>›</button></div></div>
+      </section>
+
+      <section class="panel data-panel inventory-panel" id="inventory" aria-labelledby="inventory-title">
+        <div class="panel-heading inventory-heading">
+          <div><div class="section-kicker">TRACKED OBJECTS</div><h2 id="inventory-title">File inventory</h2><p class="panel-subtitle">Known file state and most recent integrity hash</p></div>
+          <label class="inventory-search"><span class="visually-hidden">Search file paths</span><span class="search-icon" aria-hidden="true">⌕</span><input id="file-search" type="search" placeholder="Search file paths…" autocomplete="off"><kbd>↵</kbd></label>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table file-table">
+            <thead><tr><th>File path</th><th>SHA-256</th><th>Last modified</th><th>Last scanned</th><th>Status</th></tr></thead>
+            <tbody id="files-body"><tr><td class="table-message" colspan="5">Loading file inventory…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-footer"><span class="footer-note" id="files-page-label">Waiting for file data</span><div class="pagination"><button class="page-button" id="files-prev" type="button" aria-label="Previous files page" disabled>‹</button><span id="files-page-number">—</span><button class="page-button" id="files-next" type="button" aria-label="Next files page" disabled>›</button></div></div>
+      </section>
+
+      <footer class="app-footer"><span>Sentinel <span class="footer-separator">/</span> Local file security monitor</span><span>Data refreshes automatically every 15 seconds</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}
